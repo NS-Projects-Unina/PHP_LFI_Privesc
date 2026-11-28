@@ -1,0 +1,98 @@
+services:
+  db:
+    image: mysql:8
+    profiles: ["vulnerable", "hardened"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpw}
+      MYSQL_DATABASE: ${DB_NAME:-app}
+      MYSQL_USER: ${DB_USER:-app}
+      MYSQL_PASSWORD: ${DB_PASS:-app}
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u${DB_USER:-app}", "-p${DB_PASS:-app}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      db_net:
+        ipv4_address: 10.0.3.20
+
+  web-vuln:
+    build: ./web
+    profiles: ["vulnerable"]
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-app}
+      DB_USER: ${DB_USER:-app}
+      DB_PASS: ${DB_PASS:-app}
+      HARDENED: "0"
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      ext_net:
+        ipv4_address: 10.0.1.10
+      db_net:
+        ipv4_address: 10.0.3.10
+
+  web-hardened:
+    build: ./web
+    profiles: ["hardened"]
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-app}
+      DB_USER: ${DB_USER:-app}
+      DB_PASS: ${DB_PASS:-app}
+      HARDENED: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      app_net:
+        ipv4_address: 10.0.2.10
+      db_net:
+        ipv4_address: 10.0.3.10
+
+  waf:
+    build: ./waf
+    profiles: ["hardened"]
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - web-hardened
+    networks:
+      ext_net:
+        ipv4_address: 10.0.1.10
+      app_net:
+        ipv4_address: 10.0.2.5
+
+  pentest:
+    build: ./pentest
+    profiles: ["vulnerable", "hardened"]
+    tty: true
+    stdin_open: true
+    networks:
+      ext_net:
+        ipv4_address: 10.0.1.50
+
+networks:
+  ext_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24
+  app_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
+  db_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.3.0/24
