@@ -74,6 +74,8 @@ services:
     profiles: ["vulnerable", "hardened"]
     tty: true
     stdin_open: true
+    volumes:
+      - ./pentest/scripts:/pentest/scripts
     networks:
       ext_net:
         ipv4_address: 10.0.1.50
