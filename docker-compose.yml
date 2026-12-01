@@ -72,8 +72,7 @@ services:
   pentest:
     build: ./pentest
     profiles: ["vulnerable", "hardened"]
-    tty: true
-    stdin_open: true
+    init: true
     volumes:
       - ./pentest/scripts:/pentest/scripts
     networks:
