@@ -1,2 +1,6 @@
 # TLS certs generated at runtime by 01_setup_listener.sh (ensure_cert)
 pentest/c2/*.pem
+
+# pcap files written at runtime by the sniffer-* containers
+sniffer/captures-vuln/*
+sniffer/captures-hard/*

@@ -81,6 +81,26 @@ services:
       ext_net:
         ipv4_address: 10.0.1.50
 
+  sniffer-vuln:
+    build: ./sniffer
+    profiles: ["vulnerable"]
+    network_mode: "service:web-vuln"
+    init: true
+    depends_on:
+      - web-vuln
+    volumes:
+      - ./sniffer/captures-vuln:/captures:rw
+
+  sniffer-waf:
+    build: ./sniffer
+    profiles: ["hardened"]
+    network_mode: "service:waf"
+    init: true
+    depends_on:
+      - waf
+    volumes:
+      - ./sniffer/captures-hard:/captures:rw
+
 networks:
   ext_net:
     driver: bridge
