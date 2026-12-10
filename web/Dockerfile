@@ -1,4 +1,3 @@
-# Intentionally vulnerable image: local lab only, never expose it
 FROM php:8.5-apache
 
 RUN docker-php-ext-install pdo_mysql
@@ -10,7 +9,6 @@ COPY src/ /var/www/html/
 
 COPY config/php.ini /usr/local/etc/php/conf.d/zz-lab.ini
 
-# access.log is a symlink to stdout in the base image: replace it with a real file for log poisoning
 RUN rm -f /var/log/apache2/access.log \
     && touch /var/log/apache2/access.log \
     && chmod 0644 /var/log/apache2/access.log

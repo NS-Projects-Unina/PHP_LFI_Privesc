@@ -1,3 +1,4 @@
+db/db_data/
 # TLS certs generated at runtime by 01_setup_listener.sh (ensure_cert)
 pentest/c2/*.pem
 

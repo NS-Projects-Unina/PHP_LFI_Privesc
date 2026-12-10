@@ -9,6 +9,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASS:-app}
     volumes:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/db_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u${DB_USER:-app}", "-p${DB_PASS:-app}"]
       interval: 5s
@@ -119,3 +120,4 @@ networks:
     ipam:
       config:
         - subnet: 10.0.3.0/24
+

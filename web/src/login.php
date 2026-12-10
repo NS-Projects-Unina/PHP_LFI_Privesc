@@ -7,16 +7,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = $_POST['username'] ?? '';
     $password = $_POST['password'] ?? '';
 
-    // Prepared statement + password_verify against the bcrypt hash
-    $stmt = $pdo->prepare('SELECT id, username, password_hash FROM users WHERE username = ?');
+    $stmt = $pdo->prepare('SELECT id, username, password_hash, role FROM users WHERE username = ?');
     $stmt->execute([$username]);
     $row = $stmt->fetch();
 
     if ($row && password_verify($password, $row['password_hash'])) {
-        session_regenerate_id(true); // prevent session fixation
+        session_regenerate_id(true);
         $_SESSION['user_id']  = $row['id'];
         $_SESSION['username'] = $row['username'];
-        header('Location: index.php');
+        $_SESSION['role']     = $row['role'] ?? 'user';
+        header('Location: app.php');
         exit;
     }
     $error = 'Invalid credentials.';
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in · unina-php-lfi-privesc-lab</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
   <main class="login-wrap">
