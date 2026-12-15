@@ -1,3 +1,5 @@
+name: unina-php-lfi-privesc-lab
+
 services:
   db:
     image: mysql:8
