@@ -94,7 +94,7 @@ services:
     volumes:
       - ./sniffer/captures-vuln:/captures:rw
 
-  sniffer-waf:
+  sniffer-hard:
     build: ./sniffer
     profiles: ["hardened"]
     network_mode: "service:waf"

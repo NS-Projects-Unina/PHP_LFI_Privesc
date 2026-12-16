@@ -80,7 +80,7 @@ Hardened profile:
 - `web-hardened` on `app_net` and `db_net`
 - `db` on `db_net`
 - `pentest` on `ext_net`
-- `sniffer-waf` shares `waf`'s network namespace
+- `sniffer-hard` shares `waf`'s network namespace
 
 Services:
 
@@ -93,7 +93,7 @@ Services:
 - `pentest` - Alpine box on `ext_net` (`10.0.1.50`), the attacker's foothold, with
   `pentest/scripts/` and `pentest/payloads/` mounted read-only and `pentest/c2/`
   read-write. Full walkthrough in [pentest/README.md](pentest/README.md).
-- `sniffer-vuln` / `sniffer-waf` - Alpine + `tcpdump`. They share the network
+- `sniffer-vuln` / `sniffer-hard` - Alpine + `tcpdump`. They share the network
   namespace of `web-vuln` (or `waf`), so they can see its traffic. Nothing runs
   automatically: exec in (the box has `sh`, not `bash`) and start
   `tcpdump -i any -w /captures/dump.pcap` yourself - the container has two
